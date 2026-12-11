@@ -241,6 +241,8 @@
       <a href="#systems">Connections</a>
       <a href="#regions">Data centers</a>
       <a href="#training">Model training</a>
+      <a href="#memory">Memory</a>
+      <a href="#testing">Test and evals</a>
       <a href="#sources">Sources</a>
     </nav>
 
@@ -713,6 +715,221 @@
       </div>
     </section>
 
+    <section id="memory">
+      <h2>Fin Memory</h2>
+      <p class="lede">Fin Memory keeps context from earlier conversations with the same contact, so Fin can pick up previous troubleshooting, details the customer already shared, and an ongoing issue. It is on by default for Fin for Service. Messenger and email are the only channels. Fin reads it internally. Teammates and customers cannot see or edit it.</p>
+      <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Fin memory (Intercom Help)</a></p>
+      <div class="metrics three">
+        <article class="metric">
+          <strong>45 days</strong>
+          <span>Recent messages: a log of recent exchanges between the customer and Fin. Removed automatically after that.</span>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Intercom Help</a></p>
+        </article>
+        <article class="metric">
+          <strong>45 days</strong>
+          <span>Conversation summaries: episodic summaries of past conversations. Removed automatically after that.</span>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Intercom Help</a></p>
+        </article>
+        <article class="metric">
+          <strong>180 days</strong>
+          <span>Facts: personal details the customer explicitly shared. Removed automatically after that.</span>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Intercom Help</a></p>
+        </article>
+      </div>
+      <div class="systems">
+        <article class="card">
+          <p class="kicker">Who it applies to</p>
+          <h3>Fin for Service, verified users</h3>
+          <p>On by default for every Fin for Service workspace. No setup step turns it on. It applies to Messenger and email only. Messenger security and JWT authentication must be enabled. It works only for logged-in users whose identity is verified. It is not used for visitors or leads, even when Messenger security is on.</p>
+          <p>Turn it off at Settings, then Workspace, then Security, then disable Fin Memory.</p>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Intercom Help</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Who can see it</p>
+          <h3>Fin only</h3>
+          <p>Fin Memory is readable only by Fin and is used to inform Fin’s responses. Teammates cannot view it in the Inbox. Customers cannot see it in the Messenger, and they cannot view or edit it. A “Fin referenced memory” event in the Inbox conversation event log shows when Fin drew on memory for that reply.</p>
+          <p>Because it reuses personal details across conversations, the help articles say you may need to update your own privacy notice.</p>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Intercom Help</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Products</p>
+          <h3>Service only</h3>
+          <p>Fin Memory is not available for Fin for Ecommerce. The Fin help article says memory from a Fin for Service conversation cannot be referenced in a Fin for Ecommerce conversation, and the reverse is also true. The Intercom help article also says it is not available for Fin for Sales, and that Service memory cannot be referenced in a Fin for Sales conversation.</p>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Intercom Help</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">A different store</p>
+          <h3>Not Messenger history</h3>
+          <p>Fin Memory is what Fin uses internally. It is not the conversation list a customer sees in the Messenger, and it is not the transcript your team keeps in the Inbox. Those follow different rules, in the table below.</p>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/14811922-user-conversation-history-visibility">User conversation history visibility</a> · <a href="https://www.intercom.com/help/en/articles/2046229-export-your-conversations-data">Export your conversations data</a></p>
+        </article>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Store</th><th>What the published docs say</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Fin Memory</td>
+              <td>Recent messages and conversation summaries are kept 45 days. Facts are kept 180 days. After that window, the data is removed automatically. Customers and teammates cannot open it.</td>
+              <td><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> · <a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Intercom Help</a></td>
+            </tr>
+            <tr>
+              <td>Messenger history without security</td>
+              <td>On any Messenger channel (web, iOS, or Android) that does not have Messenger Security with JWTs, logged-in users see only the last 14 days of conversation history. The window is fixed and cannot be changed per workspace. It is applied per channel: web can show full history while iOS shows 14 days if only web has JWTs. Older conversations are hidden from the customer, not deleted. They stay in the Inbox and the database. A deep link to one older than 14 days shows a 404. Outbound-only conversations the user has not replied to stay visible. Teammates still see every conversation. Visitors and leads are not affected. Fin can still reply. Turning on Messenger Security removes the limit, and users then see their full history.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/14811922-user-conversation-history-visibility">User conversation history visibility</a></td>
+            </tr>
+            <tr>
+              <td>Inbox and reporting data</td>
+              <td>Intercom does not automatically delete workspace conversation data after two years. That two-year window limits reporting and CSV export only. CSV exports from Reports are available for up to two years. After that window, the conversation stays in the workspace unless a teammate or an integration deletes the conversation or contact, or the workspace has its own automatic deletion schedule.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/2046229-export-your-conversations-data">Export your conversations data</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="testing">
+      <h2>Test, Evals, and batch testing</h2>
+      <p class="lede">Fin’s Test area is how you check answers before customers see a change. Preview is a manual conversation you type yourself. Evals run saved multi-turn Simulations and score them automatically, against live Fin Main or against a Release. Batch test runs up to 50 single-turn questions and leaves the rating to a person. Procedure Simulations are a fourth tool, and they test one Procedure only.</p>
+      <p class="cite"><a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Evals vs. Simulations vs. Batch tests vs. Previews</a> · <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a> · <a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test Fin AI Agent</a> · <a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a></p>
+      <div class="metrics three">
+        <article class="card">
+          <p class="kicker">Manual</p>
+          <h3>Preview</h3>
+          <p>A panel in Content, Guidance, Attributes, Escalation, Procedures, and Deploy. You type the messages. Customer view shows the Messenger or email thread. Event log shows personality, guidance, tasks, and content Fin applied. Chat and email can both be previewed. You can send an image to try Fin Vision.</p>
+          <p>It is one-off. The run is not saved as a test you can replay. The conversation does appear in the Inbox, and it is excluded from reporting. Testing as a specific user or lead can use real user data and live integrations. The default preview user uses sample data and makes no live API call.</p>
+          <p>The preview article says previewing does not require Fin to be set live and does not incur charges. There is no automated pass or fail.</p>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a> · <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool to use</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Automatic</p>
+          <h3>Evals</h3>
+          <p>An Eval is a themed group, such as refunds or escalation. Each Simulation inside it is a multi-turn conversation: an AI customer talks to Fin, then an LLM judge scores the checks you set. A Simulation ends after up to six replies from Fin, or sooner if Fin resolves, hands off, or the simulated customer stops.</p>
+          <p>On Fin Main, Fin answers with the live configuration. Inside a Release, the same Eval runs against that Release’s content, guidance, Procedures, and Skills. Fin Main is the live production version. Release results are stored separately and do not change the results you see on Fin Main. If the Release changes after a run, those results are marked out of date.</p>
+          <p>No Inbox conversation is created. Data connectors return the saved test response, never live data. Evals are available to every Fin customer, with no beta request. Open them at Fin AI Agent, then Test, then Evals.</p>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a> · <a href="https://www.intercom.com/help/en/articles/18182900-set-up-simulations-for-evals">Set up Simulations</a> · <a href="https://www.intercom.com/help/en/articles/18227213-how-to-run-and-review-evals-inside-a-release">Evals inside a Release</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Many questions</p>
+          <h3>Batch test</h3>
+          <p>A saved set of single-turn questions, up to 50 in a group. Fin writes an answer for each one. A person rates it Good, Acceptable, or Poor. There is no automatic pass or fail. Groups keep the user, audience, and brand settings so the same set can be run again. Manage, then Get CSV report, downloads questions, answers, ratings, notes, and sources.</p>
+          <p>Questions can be generated from conversations in the last 30 to 90 days, generated from an AI topic, typed in, or uploaded as a one-column CSV. Generate from inbox appears only if the workspace has at least one conversation in the last 90 days.</p>
+          <p>The Test page does not charge for those AI answers. Batch testing does not change customer data. It does not call live APIs. It does not execute Fin Tasks, Procedures, or Workflows. It only shows what would have been triggered. Fin Vision is not supported. Ratings do not train Fin.</p>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test Fin AI Agent</a> · <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool to use</a></p>
+        </article>
+      </div>
+      <div class="systems">
+        <article class="card">
+          <p class="kicker">Related tool</p>
+          <h3>Procedure Simulations</h3>
+          <p>These test one Procedure, not Fin’s whole configuration. AI plays the customer and assigns pass or fail against success criteria for that Procedure. They do not call live external APIs. They are included with Procedures at no extra charge, and they share the monthly Simulation allowance with Eval Simulations. Use them while building a Procedure. Use an Eval when the question is the full journey, including what happens before the Procedure starts and after it hands off.</p>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool to use</a> · <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Who still has Batch test</p>
+          <h3>Existing workspaces</h3>
+          <p>From 5 November 2026, new workspaces do not see Batch test in the left-hand navigation and use Evals instead. Workspaces that already use Batch test still have it. It requires a full seat and conversation access set to All conversations. It runs only on Fin Main. It cannot be used inside a Release. Switch to Fin Main to open it.</p>
+          <p>The comparison article says Evals cover what Batch test covers, and more: import the questions with a CSV, or ask Operator to build the Eval.</p>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test Fin AI Agent</a> · <a href="https://www.intercom.com/help/en/articles/18227213-how-to-run-and-review-evals-inside-a-release">Evals inside a Release</a> · <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a></p>
+        </article>
+      </div>
+
+      <h3 style="margin-top:22px">How a test run proceeds</h3>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Step</th><th>What you do</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. Spot-check</td>
+              <td>While editing content, guidance, attributes, escalation, or a Procedure, open Preview and type a message. Use Customer view for what the customer sees and Event log for what Fin applied. Switch Chat and Email after the conversation has started. Testing as offers Preview user (all live content, all brands, no specific person), Audience, or User or lead. Audience filters on escalation rules and escalation guidance are not applied for Preview user or Audience. To check those, test as a user who matches the audience. Brands are not applied for the default Preview user. To hit a live data connector, the connector must already be live, you must test as a specific user, and you must choose to access and update real data. The default preview user always uses sample data. Email Procedures must already be published to Fin Main before preview can trigger them. Audience filters on a Procedure are not enforced in preview.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a></td>
+            </tr>
+            <tr>
+              <td>2. Batch the questions</td>
+              <td>Go to Fin AI Agent, then Test. Add up to 50 questions: generate from past conversations, generate by AI topic, add them manually, or upload a CSV with one column. The run starts as a generic preview user, which sees all content and can trigger all automations without targeting. Open Manage, then Settings, to change Test as and Brand, then confirm to re-run. User or lead uses that contact’s attributes and can include tasks, data connectors, and custom answers. Audience uses audience-specific content and guidance, and automations do not run. Preview user includes all live content, guidance, and automations. Open Evaluate answer for personality, guidance, content sources, and which automation would have triggered. The panel links to the configuration. It does not let you edit the automation in the test.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test Fin AI Agent</a></td>
+            </tr>
+            <tr>
+              <td>3. Rate the batch</td>
+              <td>Mark each answer Good, Acceptable, or Poor, then add an internal note. Notes go into the CSV. A note is cleared if you change or clear the rating, add a rating after saving a note, or re-run the test. Re-running also clears every rating and warns you first. For Poor, pick a reason: didn’t use the correct content, didn’t clarify the question, used the content incorrectly, tone wasn’t right, answer length, didn’t speak the right language, or Other. Improve this answer then suggests guidance, a snippet, an article, or a language setting. Other may not return a suggestion. Filter by answered or unanswered, and by rating. Unanswered means Fin could not answer or trigger a follow-up. Answered includes a direct answer, a disambiguation, or an automation such as a workflow handover or Fin Task. These ratings do not train Fin. Apply the fix in content or guidance, then re-run.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test Fin AI Agent</a></td>
+            </tr>
+            <tr>
+              <td>4. Build an Eval</td>
+              <td>Open Fin AI Agent, then Test, then Evals. Create, edit, or run requires Can view configuration and propose changes in a draft release, or Can view configuration and publish changes directly to main. Can view configuration can see Evals and results but is not listed as able to run them. Each Simulation needs the customer’s first message. Optional pieces are who Fin talks to, channel (Chat or email), simulation time, follow-up instructions, starting attributes, and a customized connector test response. Checks are Fin reply, Procedure triggered, Procedure switched, Skill, and Data connector. Handoff is one of: no handoff, handed off to a team or teammate, or handed off to a workflow. If you set neither checks nor a handoff, the Simulation is scored against a default No handoff check that is not shown in the editor, and it fails if Fin hands off. You can also add a Fin answer from the Inbox as a replay: earlier messages stay frozen, and each run regenerates only that one reply. A replay cannot use New lead. Visitors cannot be selected as the simulated customer.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a> · <a href="https://www.intercom.com/help/en/articles/18182900-set-up-simulations-for-evals">Set up Simulations</a> · <a href="https://www.intercom.com/help/en/articles/18182902-how-to-run-evals-and-read-the-results">Run Evals and read the results</a></td>
+            </tr>
+            <tr>
+              <td>5. Run and read</td>
+              <td>Run all, run one row, or run a filtered selection. Simulations queue and run a few at a time. Status moves through Queued, Running, then Pass, Fail, or Error. A full Eval takes minutes, continues in the background, and does not send a notification. A Simulation passes only when every Simulation check and the Handoff check pass. Fail means the conversation finished and a check missed. Error means the conversation could not be completed. The list-level badge is Passed when every Simulation passed, Partially passed when some failed or errored, and Failed when none passed. Each Simulation keeps its last 15 runs. Stopped runs still count toward the monthly allowance. The same Eval can be re-run after a content, guidance, Procedure, or Skill change. Scheduling is an Operator Routine, not a control on the Evals page. Operator itself is part of the Pro add-on.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/18182902-how-to-run-evals-and-read-the-results">Run Evals and read the results</a> · <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a></td>
+            </tr>
+            <tr>
+              <td>6. Add a Scorecard</td>
+              <td>Until an Eval has a Scorecard, you only see pass or fail. Add scorecard, or choose one in Eval settings. The same criteria apply to every Simulation. Eval Scorecards always evaluate Fin AI Agent. Human teammates assigned is not available, and Score manually is not available. The AI reviewer uses the criterion description (up to 255 characters) and the Simulation transcript, excluding events. Fin content, Procedures, and guidance are not given to the reviewer as context yet. Review score is the weighted average of scored criteria. If a Critical criterion fails, the whole scorecard fails regardless of that percentage. Scorecards are shared with Monitors, so an edit applies everywhere that Scorecard is used. At least two rating options are required, besides Not applicable.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/18226191-how-to-add-a-scorecard-to-an-eval">How to add a Scorecard to an Eval</a></td>
+            </tr>
+            <tr>
+              <td>7. Compare with Fin Main</td>
+              <td>To test unpublished changes, open the Release, then the Evals tab. Changed in this release lists Evals edited or added in that Release. From Main lists Evals that already exist on Fin Main, which you can still run against the Release. A run uses the Release, not live Fin Main. New Evals created in the Release stay out of live Evals until you publish. You cannot rename or delete existing Evals, or edit a Scorecard, while you are inside the Release. Tag changes are not saved on the Release. They apply to live Evals immediately. Publishing does not require a test run. Intercom strongly recommends one. Batch test is absent here because it exists only on Fin Main. You can also save content to a Release and preview that Release. Fin Main does not change until you publish.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/18227213-how-to-run-and-review-evals-inside-a-release">Evals inside a Release</a> · <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a> · <a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:22px">Billing, measurement, and exclusions</h3>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Fact</th><th>Preview</th><th>Evals</th><th>Batch test</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Billing</td>
+              <td>Previewing does not require Fin to be live and does not incur charges. The comparison article lists no usage limit. <a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a> · <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool</a></td>
+              <td>Simulations are included with Procedures at no extra charge. Eval Simulations and Procedure Simulations share one monthly allowance for the workspace. It resets on the first day of the month. A run counts as soon as it starts, including a run you stop. At 80 percent, a banner shows usage. At the limit, more Simulations cannot start until next month. Run all near the limit runs only the Simulations that still fit. <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool</a> · <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a></td>
+              <td>No charge. The Test page is free to use, and answers generated in Batch test are not charged. Up to 50 questions per group. <a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test</a> · <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool</a></td>
+            </tr>
+            <tr>
+              <td>Monthly Simulation allowance</td>
+              <td>Does not use the Simulation allowance. <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool</a></td>
+              <td>Under 1,000 conversations in the last 30 days: 250. 1,000 to 15,000: 1,000. 15,000 to 100,000: 1,750. 100,000 to 1,000,000: 5,000. 1,000,000 or more: 12,500. The segment is checked again each month. <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a></td>
+              <td>Does not use the Simulation allowance. <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool</a></td>
+            </tr>
+            <tr>
+              <td>What is measured</td>
+              <td>You judge the reply and the event log yourself. No pass or fail. <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool</a></td>
+              <td>LLM judge: pass or fail on each check and on handoff. Optional Scorecard adds a Review score and a rating per criterion. Language follows the opening message, or a Language override on the simulated customer, using the workspace’s multilingual settings. <a href="https://www.intercom.com/help/en/articles/18182902-how-to-run-evals-and-read-the-results">Run Evals</a> · <a href="https://www.intercom.com/help/en/articles/18226191-how-to-add-a-scorecard-to-an-eval">Scorecards</a></td>
+              <td>A person rates Good, Acceptable, or Poor and, for Poor, a root-cause reason. The test also shows the sources, personality, guidance, and which automation would have triggered. Language mismatches are flagged against Language support and real-time translation. <a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test</a></td>
+            </tr>
+            <tr>
+              <td>What is excluded</td>
+              <td>Preview conversations are excluded from reporting. Draft data connectors do not fire. Draft guidance is included: paused, draft, and live guidance all run in preview. Workflows are previewed in the workflow preview, not in this panel. <a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a></td>
+              <td>No Inbox conversation and no live API call. Workflows are not simulated after a handoff. The handoff check can confirm that Fin passed the conversation to a workflow. Up to 50 Simulations per Eval and 50 rows per CSV import. No notifications, no reviewer annotation, and no pre-built templates. Tags apply to the Eval, not to one Simulation. You cannot run every Eval with a tag in one action. <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a> · <a href="https://www.intercom.com/help/en/articles/18182900-set-up-simulations-for-evals">Set up Simulations</a></td>
+              <td>No Inbox conversation and no customer-data writes. Sample connector payloads only, labeled as sample response data. Tasks, Procedures, and Workflows are not executed. Fin Vision is not supported. A Procedure is not run end to end. The test can show that a Procedure would have been triggered. <a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test</a> · <a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Which tool</a></td>
+            </tr>
+            <tr>
+              <td>Audience</td>
+              <td>Preview user, one or more audiences, or a specific user or lead. Previewing guidance as a specific user requires Can access people, companies, and account lists, and Can access lead and user profile pages. You can also limit content to an internal-tester audience, such as email contains your company domain, and preview as someone who matches it. <a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a></td>
+              <td>Test customer is the default and belongs to every audience, so Fin can use all live content, guidance, and automations. All brands applies only to Test customer. New lead has no attributes, company, or history, so audience-restricted content is withheld, and the run uses the workspace default brand unless you pick one. Customer or lead uses that person’s attributes, company, and tags at run time. The audience picker is only a way to find the person. It is not saved on the Simulation. <a href="https://www.intercom.com/help/en/articles/18182900-set-up-simulations-for-evals">Set up Simulations</a></td>
+              <td>User or lead, Audience, or Preview user, plus a brand when the workspace has more than one. The same people-list permissions are required for generating questions from the Inbox. Test groups are workspace-level, so teammates use separate groups instead of overwriting one another. <a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test</a></td>
+            </tr>
+            <tr>
+              <td>Compared with Fin Main</td>
+              <td>You can preview a Release. Fin Main stays unchanged until that Release is published. Email Procedures in preview must already be on Fin Main. <a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a></td>
+              <td>Runs on Fin Main use the live configuration. Runs inside a Release use the Release and leave Fin Main results unchanged. From Main on the Release Evals tab is the set of Evals that already exist on live Fin. <a href="https://www.intercom.com/help/en/articles/18227213-how-to-run-and-review-evals-inside-a-release">Evals inside a Release</a> · <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a></td>
+              <td>Available only in Fin Main. Not inside a Release. <a href="https://www.intercom.com/help/en/articles/18227213-how-to-run-and-review-evals-inside-a-release">Evals inside a Release</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="sources" id="sources">
       <h2>Sources</h2>
       <ol>
@@ -733,6 +950,18 @@
         <li><a href="https://www.intercom.com/legal/terms-and-policies/additional-product-terms">Additional Product Terms</a> <span>Input sent to third-party AI providers, and the restriction that they not train on Customer Data.</span></li>
         <li><a href="https://fin.ai/help/en/articles/13975771-the-fin-ai-engine">The Fin AI Engine</a> <span>Third-party LLM providers do not use customer data for model training.</span></li>
         <li><a href="https://www.intercom.com/security">Security and trust</a> <span>Fine-tuning opt-out, deletion within 30 days, and zero retention by third-party AI providers.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/16004462-fin-memory">Fin memory</a> <span>45-day messages and summaries, 180-day facts, Fin for Service only, Messenger and email, verified users.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/16001516-fin-memory">Fin memory (Intercom Help)</a> <span>Same retention windows, plus the note that Fin for Sales is excluded.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/14811922-user-conversation-history-visibility">User conversation history visibility</a> <span>Without Messenger Security, logged-in users see 14 days of Messenger history. Older conversations are hidden, not deleted.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/2046229-export-your-conversations-data">Export your conversations data</a> <span>The two-year window is for reporting and CSV export. Intercom does not auto-delete conversations after two years.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/14077180-evals-vs-simulations-vs-batch-tests-vs-previews">Evals vs. Simulations vs. Batch tests vs. Previews</a> <span>What each testing tool measures, what it calls, and what is charged.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Fin Evals explained</a> <span>Eval structure, Fin Main versus a Release, monthly Simulation limits, and current limitations.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/18182900-set-up-simulations-for-evals">Set up Simulations for Evals</a> <span>Simulated customer, audiences, checks, handoff, and the six-reply cap.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/18182902-how-to-run-evals-and-read-the-results">How to run Evals and read the results</a> <span>Pass, fail, and error, and how a run is queued.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/18226191-how-to-add-a-scorecard-to-an-eval">How to add a Scorecard to an Eval</a> <span>Review score, weighting, Critical criteria, and AI-only scoring.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/18227213-how-to-run-and-review-evals-inside-a-release">How to run and review Evals inside a Release</a> <span>From Main versus changed in the Release, and why Batch test is only on Fin Main.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a> <span>Manual preview, audiences, Inbox conversations excluded from reporting, and live API limits.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test Fin AI Agent</a> <span>Up to 50 questions, manual ratings, no charge, and no live execution of Procedures.</span></li>
       </ol>
     </section>
   </div>

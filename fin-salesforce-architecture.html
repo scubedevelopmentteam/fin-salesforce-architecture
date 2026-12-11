@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Fin connects to Salesforce</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --fin: #0b3a66;
+      --fin-soft: #e8f0fa;
+      --read: #1d4ed8;
+      --read-soft: #eff6ff;
+      --write: #c2410c;
+      --write-soft: #fff7ed;
+      --both: #6d28d9;
+      --both-soft: #f5f3ff;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 420px at 10% -10%, #dbeafe 0%, transparent 55%),
+        radial-gradient(900px 380px at 100% 0%, #e0e7ff 0%, transparent 50%),
+        var(--bg);
+    }
+    a { color: var(--fin); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      background: #f1f5f9;
+      padding: 0.05em 0.35em;
+      border-radius: 4px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 72px; }
+    header.hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--read);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.15; letter-spacing: -0.03em; }
+    .lede { margin: 0; max-width: 62ch; color: #334155; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 22px;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--ink);
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    nav a:hover { border-color: #93c5fd; background: white; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot.read { background: var(--read); }
+    .dot.write { background: var(--write); }
+    .dot.both { background: var(--both); }
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 220px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 16px 16px 14px;
+    }
+    .card.read { box-shadow: inset 3px 0 0 var(--read), var(--shadow); }
+    .card.write { box-shadow: inset 3px 0 0 var(--write), var(--shadow); }
+    .card.both { box-shadow: inset 3px 0 0 var(--both), var(--shadow); }
+    .kicker {
+      margin: 0 0 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    h2 { margin: 36px 0 12px; font-size: 22px; letter-spacing: -0.02em; }
+    h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: -0.01em; }
+    ul { margin: 0; padding-left: 18px; }
+    li { margin: 4px 0; }
+    .cite { margin: 12px 0 0; font-size: 12.5px; }
+    .hub {
+      background: linear-gradient(180deg, #0b3a66 0%, #123e6b 100%);
+      color: white;
+      border: 0;
+      border-radius: 18px;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(11, 58, 102, 0.22);
+    }
+    .hub .kicker { color: #bfdbfe; }
+    .hub h3 { font-size: 20px; }
+    .hub p { margin: 0; color: #e2e8f0; font-size: 14px; }
+    .hub .cite a { color: #dbeafe; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    th {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { font-weight: 650; white-space: nowrap; }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag.read { color: var(--read); background: var(--read-soft); }
+    .tag.write { color: var(--write); background: var(--write-soft); }
+    .tag.both { color: var(--both); background: var(--both-soft); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .metrics.three { grid-template-columns: repeat(3, 1fr); }
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .metric strong { display: block; font-size: 28px; letter-spacing: -0.03em; line-height: 1.1; }
+    .metric span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .split { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .chips li {
+      margin: 0;
+      background: var(--fin-soft);
+      color: var(--fin);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .note { margin: 12px 0 0; color: #334155; }
+    .systems {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .system h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .sources { margin-top: 8px; }
+    .sources ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .sources li {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .sources li span { color: var(--muted); }
+    @media (max-width: 900px) {
+      header.hero, .board, .metrics, .metrics.three, .split, .systems { display: block; }
+      .stack, .metric, .system, .card { margin-bottom: 12px; }
+      h1 { font-size: 28px; }
+      .hub { margin: 4px 0 12px; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Fin and Salesforce</p>
+        <h1>How Fin connects to Salesforce</h1>
+        <p class="lede">Fin answers in front of Service Cloud. Salesforce stays the system of record for articles, accounts, and cases. Every field below is named in Fin’s setup docs.</p>
+      </div>
+    </header>
+    <nav>
+      <a href="#map">Architecture</a>
+      <a href="#fields">Fields</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#languages">Languages</a>
+      <a href="#systems">Connections</a>
+      <a href="#regions">Data centers</a>
+      <a href="#training">Model training</a>
+      <a href="#sources">Sources</a>
+    </nav>
+
+    <section id="map">
+      <div class="legend">
+        <span><i class="dot read"></i> Salesforce to Fin</span>
+        <span><i class="dot write"></i> Fin to Salesforce</span>
+        <span><i class="dot both"></i> Both ways</span>
+      </div>
+      <div class="board">
+        <div class="stack">
+          <article class="card">
+            <p class="kicker">Channels into Fin</p>
+            <h3>Email, web form, Messenger</h3>
+            <ul>
+              <li>Email and web forms arrive as Salesforce Cases. Assignment rules decide if Fin picks the case up.</li>
+              <li>Fin uses the conversation history and writes the answer for that channel.</li>
+              <li>A workflow can collect name, email, and other attributes before or during the chat.</li>
+            </ul>
+            <p class="cite"><a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">How Fin integrates with Salesforce</a></p>
+          </article>
+          <article class="card read">
+            <p class="kicker">Read</p>
+            <h3>Knowledge articles</h3>
+            <ul>
+              <li>Published articles, all of them or a filtered set.</li>
+              <li>Each mapped Salesforce field, including every content field.</li>
+              <li>Optional collection picklist and public URL.</li>
+              <li>Articles hidden from the public help center still sync, but Fin stays off and Copilot stays on.</li>
+            </ul>
+            <p class="cite"><a href="https://fin.ai/help/en/articles/13975856-sync-content-from-your-salesforce-help-center">Sync content from your Salesforce help center</a></p>
+          </article>
+          <article class="card read">
+            <p class="kicker">Read only</p>
+            <h3>This contact’s cases</h3>
+            <ul>
+              <li>Open cases: number, subject, status, priority, opened, last updated.</li>
+              <li>One case: closed or not, and when it closed.</li>
+              <li>Public comments and who wrote them. Internal notes stay in Salesforce.</li>
+            </ul>
+            <p class="cite"><a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">How Fin integrates with Salesforce</a></p>
+          </article>
+        </div>
+
+        <aside class="hub">
+          <p class="kicker">In the middle</p>
+          <h3>Fin AI Agent</h3>
+          <p>Content, guidance, and procedures decide the answer. The lookup uses the Salesforce org already tied to the conversation.</p>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/13975995-fin-ai-agent-explained">Fin AI Agent explained</a><br><a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">Salesforce integration</a></p>
+        </aside>
+
+        <div class="stack">
+          <article class="card both">
+            <p class="kicker">Both ways</p>
+            <h3>Account and Contact</h3>
+            <ul>
+              <li>JWT carries email, contact external id (<code>user_id</code>), and account id (<code>company.id</code>).</li>
+              <li>Only the primary Account on that Contact, and only the Account fields you select.</li>
+              <li>Messenger open pulls Salesforce. A case sync goes both ways. Handoff pushes changed Account fields back.</li>
+            </ul>
+            <p class="cite"><a href="https://fin.ai/help/en/articles/13976063-sync-salesforce-account-data">Sync Salesforce Account data</a> · <a href="https://fin.ai/help/en/articles/13975912-fin-messenger-setting-up-with-salesforce">Messenger JWT matching</a></p>
+          </article>
+          <article class="card write">
+            <p class="kicker">Write</p>
+            <h3>New Case</h3>
+            <ul>
+              <li>Record Type chosen on the workflow.</li>
+              <li>Subject, Description, Email, Transcript, Summary.</li>
+              <li>Conversation summary, collected data, and any other fields the workflow maps.</li>
+            </ul>
+            <p class="cite"><a href="https://fin.ai/help/en/articles/13975912-fin-messenger-setting-up-with-salesforce">Fin Messenger: Setting up with Salesforce</a></p>
+          </article>
+          <article class="card both">
+            <p class="kicker">Write, then live</p>
+            <h3>Salesforce agent</h3>
+            <ul>
+              <li>Pre-chat fields: user details and query intent.</li>
+              <li>The conversation and customer data go across as pre-chat. A Salesforce Flow maps them onto any record.</li>
+              <li>Agent replies return as Fin Message Events. If nobody accepts, Fin can still create a case with the summary and transcript.</li>
+            </ul>
+            <p class="cite"><a href="https://fin.ai/help/en/articles/13975912-fin-messenger-setting-up-with-salesforce">Fin Messenger: Setting up with Salesforce</a> · <a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">Pre-chat fields</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="fields">
+      <h2>What each path passes</h2>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Path</th>
+              <th>Direction</th>
+              <th>Data that moves</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Email or web form</td>
+              <td><span class="tag read">Into Fin</span></td>
+              <td>The Salesforce Case, picked up by your assignment rules. Fin reads the conversation history and answers in that channel’s format.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">How Fin integrates with Salesforce</a></td>
+            </tr>
+            <tr>
+              <td>Knowledge sync</td>
+              <td><span class="tag read">Into Fin</span></td>
+              <td>Published articles you select. Mapped fields become Fin content. A custom single-select picklist can become the Fin collection. <code>public_url</code> is the customer-facing link when you are not rewriting citations. Stored with the article: content type, language, created date, and last sync time. Daily sync, or within minutes if real-time updates are on. Deletes wait for the daily sync.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975856-sync-content-from-your-salesforce-help-center">Sync content from your Salesforce help center</a></td>
+            </tr>
+            <tr>
+              <td>Accepted article edit</td>
+              <td><span class="tag write">Back to Knowledge</span></td>
+              <td>Only the mapped content fields that changed. Unedited fields stay as they are. Connecting Salesforce does not itself change Knowledge.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975856-sync-content-from-your-salesforce-help-center">Sync content from your Salesforce help center</a></td>
+            </tr>
+            <tr>
+              <td>Case lookup</td>
+              <td><span class="tag read">Into Fin</span></td>
+              <td>Matched to this customer’s own Salesforce Contact. Someone else’s case number returns nothing. Three templates: open-case list (number, subject, status, priority, opened, last updated), case status (closed flag and closed time), and public comments with the author. Read-only. No case edits and no new comments.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">How Fin integrates with Salesforce</a></td>
+            </tr>
+            <tr>
+              <td>Account sync</td>
+              <td><span class="tag both">Both ways</span></td>
+              <td>Match key is <code>company.id</code> in the Messenger JWT: the Account Id for the primary org, or the external id for another org. JWT also carries email and <code>user_id</code>. Fin syncs the primary Account on the Contact, and only the fields you chose. Messenger open pulls them. A Salesforce Case sync updates both sides. Handoff pushes updated Account fields to Salesforce. Case-event sync does not need a JWT.</td>
+              <td><a href="https://fin.ai/help/en/articles/13976063-sync-salesforce-account-data">Sync Salesforce Account data</a>. Contact and Account matching in the Messenger JWT is also in <a href="https://fin.ai/help/en/articles/13975912-fin-messenger-setting-up-with-salesforce">Fin Messenger: Setting up with Salesforce</a>.</td>
+            </tr>
+            <tr>
+              <td>Create a Case</td>
+              <td><span class="tag write">Into Salesforce</span></td>
+              <td>Ends the Fin session. Writes Record Type, Subject, Description, Email, Transcript, and Summary, plus the conversation summary and collected data. Extra Case fields come from the workflow. Fin can also open a case when it resolves a chat, or when the customer goes quiet after an answer.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975912-fin-messenger-setting-up-with-salesforce">Fin Messenger: Setting up with Salesforce</a></td>
+            </tr>
+            <tr>
+              <td>Live agent</td>
+              <td><span class="tag both">Chat both ways</span></td>
+              <td>Fin starts a Bring Your Own Channel chat. Pre-chat carries user details, query intent, and the conversation and customer data. Flows map that onto Salesforce records. Agent messages come back through Fin Message Events. If no agent accepts in the wait you set (default 10 minutes, up to 24 hours), Fin can create a case with the summary and transcript, then close the live chat. A case needs an email. Customers who skip it still reach an agent, and no case is created.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975912-fin-messenger-setting-up-with-salesforce">Fin Messenger: Setting up with Salesforce</a>. Pre-chat user details and query intent are also in <a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">How Fin integrates with Salesforce</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <div class="metrics">
+        <article class="metric"><strong>$0.99</strong><span>Per outcome on Salesforce and other existing helpdesks. Once per conversation.</span></article>
+        <article class="metric"><strong>$35</strong><span>Copilot per seat per month, on Intercom, Zendesk, and Salesforce.</span></article>
+        <article class="metric"><strong>$49</strong><span>HubSpot monthly base, including 50 resolutions. Then $0.99 each.</span></article>
+        <article class="metric"><strong>Order form</strong><span>Fin Voice price is agreed with your account owner.</span></article>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Plan</th><th>What you pay</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Existing helpdesk</td>
+              <td>$0.99 per outcome. Minimum commitments apply. No teammate seat fee, and no integration, setup, or platform fee. Charged when the customer confirms the answer or leaves without asking for more help.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></td>
+            </tr>
+            <tr>
+              <td>Fin with Intercom</td>
+              <td>An Essential, Advanced, or Expert seat plan, plus $0.99 per outcome. Same outcome rule, still once per conversation.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></td>
+            </tr>
+            <tr>
+              <td>Fin for HubSpot</td>
+              <td>$49 a month, including 50 resolutions, then $0.99 for each additional resolution. No seat fee. Minimum commitments apply.</td>
+              <td><a href="https://fin.ai/help/en/articles/14322184-fin-for-hubspot-explained">Fin for HubSpot explained</a></td>
+            </tr>
+            <tr>
+              <td>Copilot</td>
+              <td>$35 per seat per month, added to a Fin subscription. Available for Intercom, Zendesk, and Salesforce.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></td>
+            </tr>
+            <tr>
+              <td>Fin Voice</td>
+              <td>Price is written on the Fin order form. A voice outcome is a caller who gets at least one answer and then disconnects, a call that disconnects for any reason, or a Procedure that hands off to a person or a workflow. A caller who hangs up during the transfer is not an outcome.</td>
+              <td><a href="https://fin.ai/help/en/articles/13976139-deploy-fin-voice">Deploy Fin Voice</a></td>
+            </tr>
+            <tr>
+              <td>Trial and volume</td>
+              <td>A 14-day trial includes unlimited outcomes and needs no card. A prepaid outcome package is arranged with Sales.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="languages">
+      <h2>Languages</h2>
+      <div class="split">
+        <article class="card">
+          <p class="kicker">Chat and email</p>
+          <h3>Languages you can turn on</h3>
+          <ul class="chips">
+            <li>Arabic</li><li>Bengali</li><li>Bosnian</li><li>Brazilian Portuguese</li><li>Bulgarian</li><li>Catalan</li><li>Croatian</li><li>Czech</li><li>Danish</li><li>Dutch</li><li>Dutch (Belgium)</li><li>English</li><li>English (Australia)</li><li>English (Canada)</li><li>English (Hong Kong)</li><li>English (India)</li><li>English (Ireland)</li><li>English (Malaysia)</li><li>English (New Zealand)</li><li>English (Singapore)</li><li>English (South Africa)</li><li>English (UK)</li><li>English (USA)</li><li>Estonian</li><li>Filipino</li><li>Finnish</li><li>French</li><li>French (Belgium)</li><li>French (Canada)</li><li>French (Switzerland)</li><li>German</li><li>German (Austria)</li><li>German (Formal)</li><li>Greek</li><li>Hebrew</li><li>Hindi</li><li>Hungarian</li><li>Indonesian</li><li>Italian</li><li>Japanese</li><li>Korean</li><li>Latvian</li><li>Lithuanian</li><li>Malay</li><li>Mongolian</li><li>Norwegian</li><li>Persian</li><li>Polish</li><li>Portuguese</li><li>Romanian</li><li>Russian</li><li>Serbian</li><li>Simplified Chinese</li><li>Slovenian</li><li>Spanish</li><li>Spanish (USA)</li><li>Swahili</li><li>Swedish</li><li>Thai</li><li>Traditional Chinese</li><li>Turkish</li><li>Ukrainian</li><li>Uzbek</li><li>Vietnamese</li>
+          </ul>
+          <p class="note">Fin replies in the languages you turn on. It searches content in the customer’s language first, and can translate other content when real-time translation is on.</p>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/13975804-use-fin-ai-agent-in-multiple-languages">Use Fin AI Agent in multiple languages</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Voice</p>
+          <h3>29 spoken languages</h3>
+          <ul class="chips">
+            <li>Arabic</li><li>Bulgarian</li><li>Chinese</li><li>Czech</li><li>Danish</li><li>Dutch</li><li>English</li><li>Filipino</li><li>Finnish</li><li>French</li><li>German</li><li>Greek</li><li>Hindi</li><li>Hungarian</li><li>Indonesian</li><li>Italian</li><li>Japanese</li><li>Korean</li><li>Malay</li><li>Norwegian</li><li>Polish</li><li>Portuguese</li><li>Romanian</li><li>Russian</li><li>Spanish</li><li>Swedish</li><li>Turkish</li><li>Ukrainian</li><li>Vietnamese</li>
+          </ul>
+          <p class="note">A regional chat variant such as French (Canada) is an accent, not its own voice language. Fin greets in the line language, then switches if the caller’s language is enabled. Apex Flash 2.0 is on US and EU workspaces for English, French, German, Italian, Japanese, Spanish, and Chinese.</p>
+          <p class="cite"><a href="https://fin.ai/help/en/articles/13976139-deploy-fin-voice">Deploy Fin Voice</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="systems">
+      <h2>Direct connections</h2>
+      <div class="systems">
+        <article class="card system"><h3>Intercom</h3><p>Fin Messenger on web, iOS, and Android, plus email, phone, SMS, WhatsApp, Facebook, Instagram, Discord, and Telegram. Slack as a customer channel is only available on Intercom.</p><p class="cite"><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></p></article>
+        <article class="card system"><h3>Salesforce</h3><p>Salesforce Cases, and Fin Messenger with handoff to Salesforce Messaging through Bring Your Own Channel.</p><p class="cite"><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></p></article>
+        <article class="card system"><h3>Zendesk</h3><p>Zendesk tickets, including email and forms, and Zendesk messaging, including Messenger, social, and mobile SDKs.</p><p class="cite"><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></p></article>
+        <article class="card system"><h3>HubSpot</h3><p>Email tickets, Messenger, and WhatsApp. Handoff updates the HubSpot ticket or creates one with the transcript.</p><p class="cite"><a href="https://fin.ai/help/en/articles/14322184-fin-for-hubspot-explained">Fin for HubSpot explained</a></p></article>
+        <article class="card system"><h3>Freshdesk and Freshchat</h3><p>Freshdesk email tickets and Freshchat live messaging.</p><p class="cite"><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></p></article>
+        <article class="card system"><h3>Help centers and files</h3><p>Intercom, Zendesk, and Salesforce help centers, plus public URLs, PDFs, snippets, and content from conversations. Up to 10 external sources, and up to 3,000 URLs on each.</p><p class="cite"><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></p></article>
+        <article class="card system"><h3>Your own app</h3><p>Fin Agent API, in open beta, for a custom messenger or help-center search. Request access in Settings, then Integrations, then Fin Agent API.</p><p class="cite"><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a></p></article>
+        <article class="card system"><h3>Phone systems</h3><p>Fin Voice connects by phone number or SIP. Named platforms: AWS Connect, Talkdesk, CXOne, Aircall, Dialpad, Twilio Flex, Zoom Phone, Genesys, and Five9.</p><p class="cite"><a href="https://fin.ai/help/en/articles/13976139-deploy-fin-voice">Deploy Fin Voice</a></p></article>
+      </div>
+    </section>
+
+    <section id="regions">
+      <h2>Data centers</h2>
+      <p class="lede">A workspace lives in one region. The workspace URL shows which one. Data is not moved between regions, so a move means a new workspace.</p>
+      <div class="metrics three">
+        <article class="metric">
+          <strong>United States</strong>
+          <span>AWS us-east-1, Northern Virginia. Workspace URL app.intercom.com.</span>
+        </article>
+        <article class="metric">
+          <strong>Ireland</strong>
+          <span>AWS eu-west-1, Dublin. This is the EU region. Workspace URL app.eu.intercom.com.</span>
+        </article>
+        <article class="metric">
+          <strong>Australia</strong>
+          <span>AWS ap-southeast-2, Sydney. Workspace URL app.au.intercom.com.</span>
+        </article>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Region</th><th>What stays there</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>United States, European Union, Australia</td>
+              <td>New contract customers on eligible plans can choose one of these three regions. Visitor and contact data from the Messenger, Messenger conversations, and workspace attributes and events stay in the selected region under normal conditions.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/6124430-regional-data-hosting">Regional Data Hosting</a></td>
+            </tr>
+            <tr>
+              <td>United States</td>
+              <td>Default hosting. Services and data are in AWS us-east-1. Log in at app.intercom.com.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/8106177-how-data-is-hosted-and-processed-in-intercom">How data is hosted and processed</a></td>
+            </tr>
+            <tr>
+              <td>Ireland</td>
+              <td>EU hosting is in AWS eu-west-1, Dublin. Name, email, and card data for billing, workspace admin data used for support, usage metadata, and infrastructure monitoring data can be processed in the US.</td>
+              <td><a href="https://www.intercom.com/legal/subprocessors-list">Subprocessors list</a> · <a href="https://www.intercom.com/help/en/articles/6124430-regional-data-hosting">Regional Data Hosting</a></td>
+            </tr>
+            <tr>
+              <td>Australia</td>
+              <td>Hosting is in AWS ap-southeast-2, Sydney. Billing details and admin data can leave Australia. Inbound and outbound email passes through the US. AI processing on AWS Bedrock runs in the US.</td>
+              <td><a href="https://www.intercom.com/legal/subprocessors-list">Subprocessors list</a> · <a href="https://www.intercom.com/help/en/articles/6124430-regional-data-hosting">Regional Data Hosting</a></td>
+            </tr>
+            <tr>
+              <td>After it leaves Fin</td>
+              <td>Data sent to an external system, including Salesforce, can leave the workspace region once it leaves Intercom.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/6124430-regional-data-hosting">Regional Data Hosting</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="training">
+      <h2>Model training</h2>
+      <p class="lede">Customer conversations can be used to fine-tune Intercom’s own Fin models, after identifiers are removed. Third-party model providers are barred from training on that data. A workspace can opt out.</p>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Use</th><th>What happens to customer data</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Answering a customer</td>
+              <td>Help content, conversations, guidance, and procedures are Input. Output is the reply or action. Input is sent to third-party AI providers so they can produce that output. Those providers are contractually restricted from using Customer Data to train or improve their own services. Intercom says they keep no data once the output is generated.</td>
+              <td><a href="https://www.intercom.com/legal/terms-and-policies/additional-product-terms">Additional Product Terms</a> · <a href="https://fin.ai/help/en/articles/13975771-the-fin-ai-engine">The Fin AI Engine</a> · <a href="https://www.intercom.com/security">Security and trust</a></td>
+            </tr>
+            <tr>
+              <td>Intercom’s own Fin models</td>
+              <td>The Fin CX Model Suite is trained on de-identified data from production Fin conversation logs. Training uses the Fin-to-customer conversation, attributes such as date and answer length, and the knowledge articles Fin retrieved. Conversations between human agents and end users are not used. Direct and indirect identifiers, and customer-specific references such as company name or address, are removed before training. Intercom still treats that data as subject to GDPR and its processor duties.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning">AI model training and fine-tuning</a></td>
+            </tr>
+            <tr>
+              <td>Contract right</td>
+              <td>The Terms of Service grant Intercom a right, during the subscription, to use Customer Data to provide and improve the services, including Intercom AI model training. Anonymized data may also be used to analyze, improve, support, and operate the services during and after the term.</td>
+              <td><a href="https://www.intercom.com/legal/terms-and-policies">Terms of Service, sections 3.2 and 3.4</a></td>
+            </tr>
+            <tr>
+              <td>This customer’s own Fin</td>
+              <td>Content, guidance, and procedures teach that workspace’s Fin what to say and do. The FAQ also says Fin can learn from interactions it resolved without a teammate, and may reuse a satisfactory answer later. That is separate from the Fin CX model-training program above. Fin does not keep a memory of answers inside one conversation.</td>
+              <td><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a> · <a href="https://www.intercom.com/security">Security and trust</a></td>
+            </tr>
+            <tr>
+              <td>Already excluded</td>
+              <td>Intercom does not use customer data for this model training when the customer has a signed BAA, uses an EU or Australia hosted workspace, already opted out, signed a negotiated Master SaaS Subscription Agreement before September 2025, or is on a trial.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning">AI model training and fine-tuning</a></td>
+            </tr>
+            <tr>
+              <td>How to stop it</td>
+              <td>Request an opt-out at Settings, then Workspace, then Security, then AI model training and fine-tuning. On a negotiated contract, the relationship manager handles it, or email legal@intercom.io. Intercom processes the request within 30 days. After it is granted, that customer’s data is not used to create any further training data. The same page says you can opt back in later. Opting out may mean you do not get some Fin performance improvements from those models. The security site also says opted-out fine-tuning data is deleted within 30 days. The help article itself says no further training data is created after the opt-out is granted. It does not say an already trained model is retrained without that data.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning">AI model training and fine-tuning</a> · <a href="https://www.intercom.com/security">Security and trust</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <h2>Sources</h2>
+      <ol>
+        <li><a href="https://fin.ai/help/en/articles/13975995-fin-ai-agent-explained">Fin AI Agent explained</a> <span>Fin works with Salesforce, uses your existing channels, and follows assignment rules and escalation.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13975747-how-fin-integrates-with-salesforce">How Fin integrates with Salesforce</a> <span>Cases, assignment rules, the three case-lookup templates, and pre-chat fields.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13975856-sync-content-from-your-salesforce-help-center">Sync content from your Salesforce help center</a> <span>Article sync, field mapping, collections, public URL, and publishing accepted edits.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13975912-fin-messenger-setting-up-with-salesforce">Fin Messenger: Setting up with Salesforce</a> <span>Case creation fields, live-agent handoff, JWT record matching, and Fin Message Events.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13976063-sync-salesforce-account-data">Sync Salesforce Account data</a> <span>JWT keys, which Account fields sync, and when the sync runs.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13975799-faqs">Fin FAQs</a> <span>Helpdesk pricing, Copilot, the 14-day trial, chat channels, and which helpdesks connect.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/14322184-fin-for-hubspot-explained">Fin for HubSpot explained</a> <span>HubSpot price and HubSpot channels.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13975804-use-fin-ai-agent-in-multiple-languages">Use Fin AI Agent in multiple languages</a> <span>Chat and email languages.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13976139-deploy-fin-voice">Deploy Fin Voice</a> <span>Voice languages, voice outcome, voice pricing, and phone-system connections.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/8106177-how-data-is-hosted-and-processed-in-intercom">How data is hosted and processed</a> <span>US, Dublin, and Sydney hosting, and which workspace URL matches each region.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/6124430-regional-data-hosting">Regional Data Hosting</a> <span>Which data stays in the chosen region, and what can leave the EU or Australia.</span></li>
+        <li><a href="https://www.intercom.com/legal/subprocessors-list">Subprocessors list</a> <span>AWS region codes: us-east-1, eu-west-1 in Dublin, and ap-southeast-2 in Sydney.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning">AI model training and fine-tuning</a> <span>What Fin conversation data is used to train Intercom’s models, who is excluded, and how to opt out.</span></li>
+        <li><a href="https://www.intercom.com/legal/terms-and-policies">Terms of Service</a> <span>Section 3.2 grants use of Customer Data to improve the services, including AI model training. Section 3.4 covers anonymized data.</span></li>
+        <li><a href="https://www.intercom.com/legal/terms-and-policies/additional-product-terms">Additional Product Terms</a> <span>Input sent to third-party AI providers, and the restriction that they not train on Customer Data.</span></li>
+        <li><a href="https://fin.ai/help/en/articles/13975771-the-fin-ai-engine">The Fin AI Engine</a> <span>Third-party LLM providers do not use customer data for model training.</span></li>
+        <li><a href="https://www.intercom.com/security">Security and trust</a> <span>Fine-tuning opt-out, deletion within 30 days, and zero retention by third-party AI providers.</span></li>
+      </ol>
+    </section>
+  </div>
+</body>
+</html>

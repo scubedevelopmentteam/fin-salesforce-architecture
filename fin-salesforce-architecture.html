@@ -186,6 +186,15 @@
       font-weight: 600;
     }
     .note { margin: 12px 0 0; color: #334155; }
+    pre.config {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
     .systems {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -243,6 +252,7 @@
       <a href="#training">Model training</a>
       <a href="#memory">Memory</a>
       <a href="#testing">Test and evals</a>
+      <a href="#mcp">Claude and MCP</a>
       <a href="#sources">Sources</a>
     </nav>
 
@@ -930,6 +940,223 @@
       </div>
     </section>
 
+    <section id="mcp">
+      <h2>Claude and Fin MCP</h2>
+      <p class="lede">Claude can connect to two different servers. One lets Claude use Fin: ask a question, continue a conversation, and run a Procedure. The other lets Claude work in the Intercom workspace as the signed-in teammate, including Fin Operator.</p>
+      <p class="cite"><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a> · <a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a> · <a href="https://fin.ai/learn/connect-intercom-to-claude-chatgpt-cursor">Connect Intercom to Claude</a></p>
+
+      <div class="split">
+        <article class="card">
+          <p class="kicker">Use Fin</p>
+          <h3>Fin Agent API MCP</h3>
+          <p>A remote MCP server so Claude, Claude Code, Cursor, or another agent can call Fin. It uses the knowledge base, Procedures, and multi-turn conversations already configured in the workspace. It does not create or edit Procedures, guidance, audiences, data connectors, workflows, the Messenger, or Help Center articles. Configuring the workspace from Claude Code uses the Fin CLI.</p>
+          <p>The API is in beta. Request access in Settings, then Integrations, then Fin Agent API, and generate the workspace key there. The endpoint is <code>https://api.intercom.io/fin/mcp</code>. The caller sends <code>Authorization: Bearer</code> and the Fin Agent API key. The calling service supplies the end user’s identity. Procedure access is matched to that user’s audience.</p>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Work in the workspace</p>
+          <h3>Intercom MCP</h3>
+          <p>Intercom hosts this server. Claude acts with the permissions of the teammate who connects. US workspaces (<code>app.intercom.com</code>) use <code>https://mcp.intercom.com/mcp</code>. EU workspaces (<code>app.eu.intercom.com</code>) use <code>https://mcp.eu.intercom.com/mcp</code>. Australian-hosted workspaces are not supported.</p>
+          <p>OAuth is the connection Intercom recommends. A bearer token can use the workspace tools. Fin Operator tools are available only on an OAuth connection.</p>
+          <p class="cite"><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a> · <a href="https://fin.ai/learn/connect-intercom-to-claude-chatgpt-cursor">Connect Intercom to Claude</a></p>
+        </article>
+      </div>
+
+      <h3>Connect Claude to the Fin Agent API</h3>
+      <div class="split">
+        <article class="card">
+          <p class="kicker">Claude Desktop</p>
+          <p>Add the server to <code>claude_desktop_config.json</code>. Replace the placeholder with the workspace Fin Agent API key.</p>
+          <pre class="config">{
+  "mcpServers": {
+    "fin": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://api.intercom.io/fin/mcp",
+        "--header",
+        "Authorization: Bearer YOUR_FIN_AGENT_API_KEY"
+      ]
+    }
+  }
+}</pre>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></p>
+        </article>
+        <article class="card">
+          <p class="kicker">Claude Code</p>
+          <p>Register the same endpoint as an HTTP MCP server.</p>
+          <pre class="config">claude mcp add intercom-fin \
+  --transport http \
+  https://api.intercom.io/fin/mcp \
+  --header "Authorization: Bearer YOUR_FIN_AGENT_API_KEY"</pre>
+          <p class="cite"><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></p>
+        </article>
+      </div>
+
+      <h3>What the Fin Agent API can do</h3>
+      <p class="lede">Five tools. Call <code>list_fin_capabilities</code> first. Not every user can run every Procedure.</p>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Tool</th><th>What Claude can do</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>list_fin_capabilities</code></td>
+              <td>Takes <code>user_id</code>, the external ID of the user. Returns the audience-matched Procedures that user can trigger, plus the static actions available to every user: ask a question and reply to a conversation. Each capability has a type, ID, and name.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></td>
+            </tr>
+            <tr>
+              <td><code>ask_fin</code></td>
+              <td>Sends one question (<code>user_id</code> and <code>message</code>). It returns an acknowledgement, not Fin’s answer. Fin searches the configured knowledge sources. Retrieve the answer with <code>get_fin_response</code>.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></td>
+            </tr>
+            <tr>
+              <td><code>get_fin_response</code></td>
+              <td>Polls <code>conversation_id</code> for Fin’s latest reply. If Fin is still working, the tool says Fin has not replied yet. Call it again.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></td>
+            </tr>
+            <tr>
+              <td><code>reply_to_fin_conversation</code></td>
+              <td>Sends a follow-up (<code>conversation_id</code> and <code>message</code>) so a Procedure can continue when Fin asks for more information.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></td>
+            </tr>
+            <tr>
+              <td><code>run_fin_procedure</code></td>
+              <td>Starts one Procedure for a user (<code>procedure_id</code> and <code>user_id</code>). Get the ID from <code>list_fin_capabilities</code>. Fin may ask for more information and drives the interaction to completion. Examples in the article are a refund or a subscription update.</td>
+              <td><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Connect Claude to the Intercom MCP</h3>
+      <div class="systems">
+        <article class="card system">
+          <h3>Claude on the web, US</h3>
+          <p>Add the Intercom connector from Claude’s connector directory and sign in with the Intercom account. On Claude Team or Enterprise, an org Owner adds the connector under Organization settings, then Connectors. Each person then connects their own login.</p>
+          <p class="cite"><a href="https://fin.ai/learn/connect-intercom-to-claude-chatgpt-cursor">Connect Intercom to Claude</a> · <a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></p>
+        </article>
+        <article class="card system">
+          <h3>Claude on the web, EU</h3>
+          <p>Customize, then Connectors, then Add, then Add custom connector. Paste <code>https://mcp.eu.intercom.com/mcp</code>, sign in, and approve.</p>
+          <p class="cite"><a href="https://fin.ai/learn/connect-intercom-to-claude-chatgpt-cursor">Connect Intercom to Claude</a> · <a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></p>
+        </article>
+        <article class="card system">
+          <h3>Claude Desktop</h3>
+          <p>OAuth uses <code>npx mcp-remote</code> against the US or EU URL. The browser shows the Intercom MCP consent page, then Intercom’s authorization screen. Check the redirect address before choosing Allow. Cancel grants nothing.</p>
+          <p class="cite"><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></p>
+        </article>
+      </div>
+
+      <h3>What the Intercom MCP can do</h3>
+      <p class="lede">Nineteen workspace tools, plus five Fin Operator tools when Operator is available. Nothing in the workspace tool set sends a reply the customer can see.</p>
+      <p class="cite"><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a> · <a href="https://fin.ai/learn/connect-intercom-to-claude-chatgpt-cursor">Connect Intercom to Claude</a></p>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Tools</th><th>What Claude can do</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>search</code>, <code>fetch</code></td>
+              <td><code>search</code> finds conversations or contacts. Set <code>object_type:conversations</code> or <code>object_type:contacts</code>. <code>fetch</code> loads one result by its prefixed ID, including conversation parts and custom attributes.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>search_conversations</code>, <code>get_conversation</code></td>
+              <td>Search or open one conversation, including a ticket when the ID or Inbox URL is the ticket’s numeric ID. Filters include source, author, state, team assignee, teammate assignee, and timing statistics. The ticket number shown in the Inbox, such as #123, is not the ID.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>search_contacts</code>, <code>get_contact</code></td>
+              <td>Find contacts by ID, name, email, phone, custom attributes, or email domain, then read the full contact.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>list_companies</code>, <code>get_company</code></td>
+              <td>List or open companies, including an exact name, external company ID, tag, or segment.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>list_articles</code>, <code>search_articles</code>, <code>get_article</code></td>
+              <td>List, search, and read Help Center articles. Search can filter published or draft and a Help Center ID. <code>get_article</code> can request one locale.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>create_article</code>, <code>update_article</code></td>
+              <td>Create or update an article. The author is the teammate the connection acts as. Optional flags set whether Fin AI Agent, Copilot, and the AI Sales Agent can use the article, and which Fin audiences it is targeted to. A new translation needs a title. Audience IDs come from <code>list_audiences</code>. This targeting does not change who can see the article in the Help Center.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>list_audiences</code></td>
+              <td>Lists Fin audiences used to target Fin content. These are not Help Center audiences and not contact or company segments. Requires the Read audiences permission. An older OAuth connection has to be disconnected and connected again before this tool works.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>list_admins</code>, <code>list_teams</code></td>
+              <td>Lists teammates and teams so another tool can use a teammate or team ID. Requires the Read admins permission.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>add_internal_note</code></td>
+              <td>Adds a note only teammates can see. It cannot send a customer-visible reply. The note is attributed to the connected teammate. A note on a snoozed conversation assigned to someone else reopens it. Requires Write conversations. A bearer token also needs Read admins.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>update_conversation</code></td>
+              <td>Close, snooze, reopen, or assign a conversation. Nothing is sent to the customer. Snooze needs a future Unix timestamp. Assign uses a teammate or team ID; <code>0</code> unassigns both. Assigning a closed conversation reopens it. Closing a ticket fails until the ticket is resolved. Requires Write conversations.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>submit_mcp_feedback</code></td>
+              <td>Sends Intercom feedback about this MCP server. It does not open a ticket or conversation in the workspace, and nobody replies.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Fin Operator tools</h3>
+      <p class="lede">These five tools run only when the workspace has Fin Operator, the connection is OAuth, and the teammate has the Use Fin Operator permission. Bearer tokens do not get them. Only <code>send_operator_message</code> uses Operator credits. The other four do not. If the OAuth connection predates that permission, disconnect and connect again.</p>
+      <p class="cite"><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a> · <a href="https://fin.ai/learn/connect-intercom-to-claude-chatgpt-cursor">Connect Intercom to Claude</a></p>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Tool</th><th>What Claude can do</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>send_operator_message</code></td>
+              <td>Sends Operator a message. Read the answer later. This is the Operator tool that spends credits, the same way a turn in Intercom does.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>get_operator_response</code></td>
+              <td>Reads the latest response from an Operator chat.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>get_proposal_details</code></td>
+              <td>Shows what each pending proposal would change. Read-only.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>apply_proposals</code></td>
+              <td>Applies proposals to the workspace’s live configuration.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+            <tr>
+              <td><code>reject_proposals</code></td>
+              <td>Discards proposals.</td>
+              <td><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="sources" id="sources">
       <h2>Sources</h2>
       <ol>
@@ -962,6 +1189,9 @@
         <li><a href="https://www.intercom.com/help/en/articles/18227213-how-to-run-and-review-evals-inside-a-release">How to run and review Evals inside a Release</a> <span>From Main versus changed in the Release, and why Batch test is only on Fin Main.</span></li>
         <li><a href="https://www.intercom.com/help/en/articles/12599471-use-fin-previews">Use Fin previews</a> <span>Manual preview, audiences, Inbox conversations excluded from reporting, and live API limits.</span></li>
         <li><a href="https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent">Batch test Fin AI Agent</a> <span>Up to 50 questions, manual ratings, no charge, and no live execution of Procedures.</span></li>
+        <li><a href="https://www.intercom.com/help/en/articles/15481203-fin-agent-api-mcp-server">Fin Agent API: MCP Server</a> <span>Claude calls Fin to ask a question, continue a conversation, or run a Procedure. Five tools. It does not change workspace configuration.</span></li>
+        <li><a href="https://developers.intercom.com/docs/guides/mcp">Intercom MCP</a> <span>Nineteen workspace tools, five Fin Operator tools, US and EU endpoints, and OAuth.</span></li>
+        <li><a href="https://fin.ai/learn/connect-intercom-to-claude-chatgpt-cursor">Connect Intercom to Claude, ChatGPT, and Cursor</a> <span>How Claude connects, what the Intercom MCP can and cannot do, and that Australian workspaces are not supported.</span></li>
       </ol>
     </section>
   </div>
